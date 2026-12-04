@@ -1,0 +1,539 @@
+@use "../shared.scss" as *;
+
+.eq-page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-bottom: 10px;
+}
+
+.eq-rise {
+  @include eq-enter(0ms);
+}
+
+// ===================== 页头 =====================
+.loc-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 2px 2px 4px;
+
+  .eyebrow {
+    @include eq-eyebrow;
+    margin: 0 0 8px;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: $eq-ink;
+  }
+
+  .sub {
+    margin: 10px 0 0;
+    max-width: 660px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: $eq-ink-3;
+  }
+
+  .loc-head-actions {
+    display: flex;
+    gap: 8px;
+    flex: 0 0 auto;
+
+    :deep(.el-button) {
+      height: 38px;
+      border-radius: 10px;
+      padding: 0 18px;
+      border-color: $eq-line;
+      font-weight: 500;
+    }
+
+    :deep(.el-button--primary) {
+      border: none;
+      background: linear-gradient(135deg, #3477ff, #1b49c4);
+      box-shadow: 0 10px 22px rgba(47, 107, 255, 0.26);
+      font-weight: 600;
+    }
+  }
+}
+
+// ===================== 布局 =====================
+.loc-body {
+  display: grid;
+  grid-template-columns: 348px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+// ===================== 位置树 =====================
+.tree-pane {
+  @include eq-card(18px 16px 0);
+  display: flex;
+  flex-direction: column;
+  min-height: 560px;
+
+  .pane-head {
+    padding: 0 4px 12px;
+  }
+
+  .pane-title {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .card-title {
+    @include eq-card-title;
+    font-size: 15px;
+  }
+
+  .pane-count {
+    font-size: 11.5px;
+    color: $eq-ink-3;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tree-search {
+    margin: 0 2px 10px;
+
+    :deep(.el-input__wrapper) {
+      height: 36px;
+      border-radius: 10px;
+      box-shadow: 0 0 0 1px $eq-line inset;
+      background: #fbfcfe;
+
+      &:hover,
+      &.is-focus {
+        box-shadow: 0 0 0 1px rgba(47, 107, 255, 0.38) inset;
+        background: #fff;
+      }
+    }
+  }
+
+  .tree-scroll {
+    flex: 1 1 auto;
+    height: 430px;
+    padding: 2px 0;
+  }
+
+  .pane-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 60px 0;
+    color: $eq-ink-3;
+
+    .el-icon {
+      font-size: 28px;
+      color: rgba(134, 151, 173, 0.4);
+    }
+
+    p {
+      margin: 0;
+      font-size: 12.5px;
+    }
+  }
+
+  .pane-foot {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 -16px;
+    padding: 12px 18px;
+    border-top: 1px solid $eq-line-soft;
+    font-size: 11.5px;
+    color: $eq-ink-3;
+    background: #fcfdff;
+
+    .el-icon {
+      color: $eq-brand;
+      font-size: 13px;
+    }
+  }
+}
+
+.loc-tree {
+  background: transparent;
+  --el-tree-node-hover-bg-color: transparent;
+
+  :deep(.el-tree-node__content) {
+    height: 42px;
+    margin: 2px 2px;
+    border-radius: 10px;
+    padding-right: 8px;
+    transition: background 0.2s $eq-ease, box-shadow 0.2s $eq-ease;
+
+    &:hover {
+      background: #f4f8ff;
+    }
+  }
+
+  :deep(.el-tree-node.is-current > .el-tree-node__content) {
+    background: linear-gradient(90deg, rgba(47, 107, 255, 0.1), rgba(47, 107, 255, 0.02));
+    box-shadow: inset 3px 0 0 $eq-brand;
+  }
+
+  :deep(.el-tree-node__expand-icon) {
+    color: $eq-ink-3;
+  }
+}
+
+.tree-node {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding-right: 4px;
+
+  .node-code {
+    flex: 0 0 auto;
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-family: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: $eq-ink-2;
+    background: rgba(134, 151, 173, 0.12);
+  }
+
+  .node-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+    font-weight: 500;
+    color: $eq-ink;
+  }
+
+  .node-type {
+    flex: 0 0 auto;
+    font-size: 10.5px;
+    color: $eq-ink-3;
+  }
+}
+
+// ===================== 右侧 =====================
+.loc-main {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.detail-card {
+  @include eq-card(20px 24px);
+
+  .detail-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .detail-name {
+    @include eq-card-title;
+    font-size: 21px;
+    letter-spacing: -0.02em;
+  }
+
+  .detail-tags {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+
+  .code-chip {
+    padding: 3px 9px;
+    border-radius: 7px;
+    font-family: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+    font-size: 12px;
+    font-weight: 600;
+    color: $eq-ink-2;
+    background: $eq-wash;
+    border: 1px solid $eq-line;
+  }
+
+  .type-chip {
+    padding: 3px 9px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #1f5bd8;
+    background: $eq-brand-wash;
+    border: 1px solid rgba(47, 107, 255, 0.16);
+  }
+
+  .detail-actions {
+    display: flex;
+    gap: 8px;
+    flex: 0 0 auto;
+
+    :deep(.el-button) {
+      height: 34px;
+      border-radius: 10px;
+      border-color: $eq-line;
+      padding: 0 14px;
+      color: $eq-ink-2;
+      background: #fff;
+
+      &:hover {
+        border-color: rgba(47, 107, 255, 0.35);
+        color: $eq-brand;
+        background: $eq-brand-wash;
+      }
+    }
+
+    :deep(.danger-btn:hover) {
+      border-color: rgba(226, 68, 92, 0.4);
+      color: $eq-rose;
+      background: $eq-rose-wash;
+    }
+  }
+
+  .detail-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid $eq-line-soft;
+  }
+
+  .grid-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .grid-label {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: $eq-ink-3;
+  }
+
+  .grid-value {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: $eq-ink;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    &.is-figure {
+      @include eq-figure(22px);
+    }
+
+    &.is-muted {
+      font-weight: 500;
+      color: $eq-ink-2;
+    }
+  }
+}
+
+// 空态占位
+.placeholder-card {
+  @include eq-card(28px 24px);
+  display: grid;
+  place-items: center;
+  min-height: 224px;
+
+  .placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+  }
+
+  .placeholder-icon {
+    display: grid;
+    place-items: center;
+    width: 54px;
+    height: 54px;
+    border-radius: 16px;
+    font-size: 24px;
+    color: $eq-brand;
+    background: $eq-brand-wash;
+    box-shadow: inset 0 0 0 1px rgba(47, 107, 255, 0.14);
+  }
+
+  h3 {
+    margin: 4px 0 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: $eq-ink;
+  }
+
+  p {
+    margin: 0;
+    font-size: 12.5px;
+    color: $eq-ink-3;
+    max-width: 420px;
+    line-height: 1.7;
+  }
+
+  .placeholder-steps {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    font-size: 11.5px;
+    color: $eq-ink-3;
+
+    span {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: $eq-wash;
+      border: 1px solid $eq-line;
+    }
+
+    i {
+      width: 16px;
+      height: 1px;
+      background: $eq-line;
+    }
+  }
+}
+
+// 资产卡
+.asset-pane {
+  @include eq-card(20px 22px 6px);
+  min-height: 260px;
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .card-head-left {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .card-title {
+    @include eq-card-title;
+  }
+
+  .card-count {
+    font-size: 12px;
+    color: $eq-ink-3;
+    font-variant-numeric: tabular-nums;
+  }
+
+  :deep(.el-button.is-circle) {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border-color: $eq-line;
+    color: $eq-ink-3;
+
+    &:hover {
+      color: $eq-brand;
+      border-color: rgba(47, 107, 255, 0.35);
+      background: $eq-brand-wash;
+    }
+  }
+
+  @include eq-table-skin;
+  @include eq-atoms;
+}
+
+// ===================== 对话框 =====================
+.eq-dialog {
+  :deep(.el-dialog) {
+    border-radius: $eq-radius-lg;
+    overflow: hidden;
+    box-shadow: 0 30px 70px rgba(11, 21, 36, 0.22);
+  }
+
+  :deep(.el-dialog__header) {
+    margin: 0;
+    padding: 20px 24px 14px;
+    border-bottom: 1px solid $eq-line-soft;
+  }
+
+  :deep(.el-dialog__title) {
+    font-size: 16px;
+    font-weight: 600;
+    color: $eq-ink;
+  }
+
+  :deep(.el-dialog__body) {
+    padding: 18px 24px 6px;
+  }
+
+  :deep(.el-dialog__footer) {
+    padding: 12px 24px 20px;
+    border-top: 1px solid $eq-line-soft;
+  }
+
+  :deep(.el-button) {
+    height: 38px;
+    border-radius: 10px;
+    padding: 0 20px;
+
+    &.el-button--primary {
+      border: none;
+      background: linear-gradient(135deg, #3477ff, #1b49c4);
+      box-shadow: 0 8px 18px rgba(47, 107, 255, 0.24);
+    }
+  }
+}
+
+.dialog-form {
+  :deep(.el-form-item__label) {
+    font-size: 13px;
+    color: $eq-ink-2;
+  }
+
+  :deep(.el-input__wrapper),
+  :deep(.el-select__wrapper) {
+    min-height: 38px;
+    border-radius: 10px;
+    box-shadow: 0 0 0 1px $eq-line inset;
+    background: #fbfcfe;
+  }
+
+  :deep(.el-textarea__inner) {
+    border-radius: 10px;
+    box-shadow: 0 0 0 1px $eq-line inset;
+    background: #fbfcfe;
+  }
+}
+
+.tree-select-wide {
+  width: 100%;
+}
+
+// 响应式
+@media (max-width: 1280px) {
+  .loc-body {
+    grid-template-columns: 1fr;
+  }
+
+  .tree-pane {
+    min-height: 380px;
+  }
+
+  .tree-pane .tree-scroll {
+    height: 280px;
+  }
+
+  .detail-card .detail-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

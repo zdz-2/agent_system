@@ -21,7 +21,7 @@
       </div>
 
       <h3 class="title">{{ title }}</h3>
-      <p class="subtitle">面向生产数据查询、质量分析与报告生成的智能工作台</p>
+      <p class="subtitle">面向设备资产扫码盘点与位置追踪的作业平台</p>
 
       <el-form
         ref="loginRef"

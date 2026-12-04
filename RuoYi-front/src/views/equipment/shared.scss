@@ -1,0 +1,246 @@
+// ============================================================================
+// 设备资产盘点 · 共用视觉令牌
+// 三个页面共用同一套颜色 / 圆角 / 阴影 / 动效，保证整体一致
+// ============================================================================
+
+// ---- 中性色 ----
+$eq-ink: #0b1524; // 主文字（近黑蓝）
+$eq-ink-2: #43536b; // 次级文字
+$eq-ink-3: #8697ad; // 说明文字
+$eq-line: #e7ecf4; // 描边
+$eq-line-soft: #f1f5fa; // 浅分隔
+$eq-surface: #ffffff;
+$eq-wash: #f6f8fc; // 浅底
+
+// ---- 语义色 ----
+$eq-brand: #2f6bff;
+$eq-brand-deep: #1b49c4;
+$eq-brand-wash: rgba(47, 107, 255, 0.08);
+$eq-cyan: #10b3c7;
+$eq-green: #16a34a;
+$eq-green-wash: rgba(22, 163, 74, 0.09);
+$eq-amber: #d97706;
+$eq-amber-wash: rgba(217, 119, 6, 0.1);
+$eq-rose: #e2445c;
+$eq-rose-wash: rgba(226, 68, 92, 0.09);
+$eq-slate-wash: rgba(134, 151, 173, 0.12);
+
+// ---- 尺寸与阴影 ----
+$eq-radius-lg: 18px;
+$eq-radius: 14px;
+$eq-radius-sm: 10px;
+
+$eq-shadow-card: 0 12px 30px rgba(16, 34, 61, 0.055);
+$eq-shadow-lift: 0 22px 48px rgba(16, 34, 61, 0.1);
+$eq-shadow-soft: 0 4px 14px rgba(16, 34, 61, 0.05);
+
+$eq-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+// ---- 混入 ----
+
+// 标准卡片
+@mixin eq-card($pad: 22px, $radius: $eq-radius-lg) {
+  padding: $pad;
+  background: $eq-surface;
+  border: 1px solid $eq-line;
+  border-radius: $radius;
+  box-shadow: $eq-shadow-card;
+}
+
+// 小号全大写标签，用于卡片标题上方
+@mixin eq-eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: $eq-ink-3;
+}
+
+// 卡内标题行
+@mixin eq-card-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: $eq-ink;
+  letter-spacing: -0.01em;
+}
+
+// 数字（等宽，避免跳动）
+@mixin eq-figure($size: 30px) {
+  font-size: $size;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+// 页面进入动效
+@mixin eq-enter($delay: 0ms) {
+  animation: eq-rise 0.5s $eq-ease both;
+  animation-delay: $delay;
+}
+
+@keyframes eq-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+// 状态胶囊
+@mixin eq-pill($fg, $bg) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  color: $fg;
+  background: $bg;
+  white-space: nowrap;
+}
+
+// 表格通用外观（供各页面 :deep 复用）
+@mixin eq-table-skin {
+  :deep(.el-table) {
+    --el-table-border-color: #{$eq-line};
+    --el-table-header-bg-color: #{$eq-wash};
+    --el-table-row-hover-bg-color: #f5f9ff;
+    background: transparent;
+    font-size: 13.5px;
+
+    th.el-table__cell {
+      background: $eq-wash;
+      border-bottom: 1px solid $eq-line;
+      padding: 12px 0;
+
+      .cell {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: $eq-ink-3;
+      }
+    }
+
+    td.el-table__cell {
+      padding: 14px 0;
+      border-bottom: 1px solid $eq-line-soft;
+    }
+
+    .el-table__inner-wrapper::before {
+      display: none;
+    }
+  }
+}
+
+// 三个页面共用的原子样式（状态胶囊 / 单元格排版 / 空态 / 分页）
+// 放在混入里，各页按需 include，避免重复维护
+@mixin eq-atoms {
+  .pill {
+    @include eq-pill($eq-ink-3, $eq-slate-wash);
+  }
+
+  .pill-0 {
+    color: $eq-ink-3;
+    background: $eq-slate-wash;
+  }
+
+  .pill-1 {
+    color: #14803c;
+    background: $eq-green-wash;
+  }
+
+  .pill-2 {
+    color: #c02b40;
+    background: $eq-rose-wash;
+  }
+
+  .pill-3 {
+    color: #b2650a;
+    background: $eq-amber-wash;
+  }
+
+  .mono {
+    font-family: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+    font-size: 13px;
+    font-weight: 600;
+    color: $eq-ink;
+    letter-spacing: 0.01em;
+  }
+
+  .cell-strong {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: $eq-ink;
+    line-height: 1.4;
+  }
+
+  .cell-text {
+    font-size: 13px;
+    color: $eq-ink-2;
+    line-height: 1.4;
+  }
+
+  .cell-sub {
+    margin-top: 2px;
+    font-size: 11.5px;
+    color: $eq-ink-3;
+    line-height: 1.4;
+  }
+
+  .mt4 {
+    margin-top: 4px;
+  }
+
+  .full {
+    width: 100%;
+  }
+
+  .table-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 46px 0 40px;
+    color: $eq-ink-3;
+
+    .el-icon {
+      font-size: 30px;
+      color: rgba(134, 151, 173, 0.45);
+    }
+
+    p {
+      margin: 0;
+      font-size: 13px;
+    }
+  }
+
+  :deep(.el-pagination) {
+    justify-content: flex-end;
+    padding: 14px 2px 10px;
+    --el-pagination-button-bg-color: transparent;
+    --el-pagination-hover-color: #{$eq-brand};
+
+    .el-pager li {
+      border-radius: 8px;
+      font-weight: 600;
+    }
+
+    .el-pager li.is-active {
+      background: linear-gradient(135deg, #3477ff, #1b49c4);
+      color: #fff;
+    }
+
+    button.btn-prev,
+    button.btn-next {
+      border-radius: 8px;
+    }
+  }
+}

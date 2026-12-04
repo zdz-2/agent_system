@@ -1,0 +1,267 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.equipment.mapper.EquipAssetMapper">
+
+	<resultMap type="EquipAsset" id="EquipAssetResult">
+		<id     property="assetId"         column="asset_id"         />
+		<result property="mainNo"          column="main_no"          />
+		<result property="subNo"           column="sub_no"           />
+		<result property="assetNo"         column="asset_no"         />
+		<result property="companyCode"     column="company_code"     />
+		<result property="companyName"     column="company_name"     />
+		<result property="assetClass"      column="asset_class"      />
+		<result property="assetClassName"  column="asset_class_name" />
+		<result property="assetDesc"       column="asset_desc"       />
+		<result property="modelSpec"       column="model_spec"       />
+		<result property="serialNo"        column="serial_no"        />
+		<result property="purchaseType"    column="purchase_type"    />
+		<result property="plant"           column="plant"            />
+		<result property="costCenter"      column="cost_center"      />
+		<result property="costCenterName"  column="cost_center_name" />
+		<result property="keeperDept"      column="keeper_dept"      />
+		<result property="keeperDeptName"  column="keeper_dept_name" />
+		<result property="keeperName"      column="keeper_name"      />
+		<result property="statusDesc"      column="status_desc"      />
+		<result property="quantity"        column="quantity"         />
+		<result property="unit"            column="unit"             />
+		<result property="capitalDate"     column="capital_date"     />
+		<result property="originalValue"   column="original_value"   />
+		<result property="sapLocationCode" column="sap_location_code" />
+		<result property="sapLocationName" column="sap_location_name" />
+		<result property="sapRoom"         column="sap_room"          />
+		<result property="sapSyncTime"     column="sap_sync_time"     />
+		<result property="locationId"      column="location_id"       />
+		<result property="locationCode"    column="loc_code"          />
+		<result property="locationName"    column="loc_name"          />
+		<result property="checkStatus"     column="check_status"      />
+		<result property="lastCheckTime"   column="last_check_time"   />
+		<result property="lastCheckBy"     column="last_check_by"     />
+		<result property="lastCheckTask"   column="last_check_task"   />
+		<result property="delFlag"         column="del_flag"          />
+		<result property="createBy"        column="create_by"         />
+		<result property="createTime"      column="create_time"       />
+		<result property="updateBy"        column="update_by"         />
+		<result property="updateTime"      column="update_time"       />
+		<result property="remark"          column="remark"            />
+	</resultMap>
+
+	<sql id="selectAssetVo">
+		select a.asset_id, a.main_no, a.sub_no, a.asset_no, a.company_code, a.company_name,
+		       a.asset_class, a.asset_class_name, a.asset_desc, a.model_spec, a.serial_no, a.purchase_type,
+		       a.plant, a.cost_center, a.cost_center_name, a.keeper_dept, a.keeper_dept_name, a.keeper_name,
+		       a.status_desc, a.quantity, a.unit, a.capital_date, a.original_value,
+		       a.sap_location_code, a.sap_location_name, a.sap_room, a.sap_sync_time,
+		       a.location_id, a.check_status, a.last_check_time, a.last_check_by, a.last_check_task,
+		       a.del_flag, a.create_by, a.create_time, a.update_by, a.update_time, a.remark,
+		       l.location_code as loc_code, l.location_name as loc_name
+		from equip_asset a
+		left join equip_location l on l.location_id = a.location_id and l.del_flag = '0'
+	</sql>
+
+	<select id="selectEquipAssetList" parameterType="EquipAsset" resultMap="EquipAssetResult">
+		<include refid="selectAssetVo"/>
+		<where>
+			a.del_flag = '0'
+			<if test="assetNo != null and assetNo != ''">
+				AND a.asset_no like concat('%', #{assetNo}, '%')
+			</if>
+			<if test="mainNo != null and mainNo != ''">
+				AND a.main_no like concat('%', #{mainNo}, '%')
+			</if>
+			<if test="assetDesc != null and assetDesc != ''">
+				AND a.asset_desc like concat('%', #{assetDesc}, '%')
+			</if>
+			<if test="modelSpec != null and modelSpec != ''">
+				AND a.model_spec like concat('%', #{modelSpec}, '%')
+			</if>
+			<if test="assetClassName != null and assetClassName != ''">
+				AND a.asset_class_name = #{assetClassName}
+			</if>
+			<if test="plant != null and plant != ''">
+				AND a.plant = #{plant}
+			</if>
+			<if test="keeperDept != null and keeperDept != ''">
+				AND a.keeper_dept = #{keeperDept}
+			</if>
+			<if test="locationId != null">
+				AND a.location_id = #{locationId}
+			</if>
+			<if test="checkStatus != null and checkStatus != ''">
+				AND a.check_status = #{checkStatus}
+			</if>
+			<if test="params.beginTime != null and params.beginTime != ''">
+				AND date_format(a.last_check_time,'%y%m%d') &gt;= date_format(#{params.beginTime},'%y%m%d')
+			</if>
+			<if test="params.endTime != null and params.endTime != ''">
+				AND date_format(a.last_check_time,'%y%m%d') &lt;= date_format(#{params.endTime},'%y%m%d')
+			</if>
+		</where>
+		order by a.main_no, a.sub_no
+	</select>
+
+	<select id="selectEquipAssetById" parameterType="Long" resultMap="EquipAssetResult">
+		<include refid="selectAssetVo"/>
+		where a.asset_id = #{assetId}
+	</select>
+
+	<select id="selectEquipAssetByCode" parameterType="String" resultMap="EquipAssetResult">
+		<include refid="selectAssetVo"/>
+		where a.del_flag = '0'
+		  and (a.asset_no = #{code}
+		       or a.main_no = #{code}
+		       or concat(a.main_no, a.sub_no) = #{code})
+		limit 1
+	</select>
+
+	<select id="selectAssetStats" resultType="java.util.HashMap">
+		select count(1)                                                        as total,
+		       sum(case when location_id is not null then 1 else 0 end)         as located,
+		       sum(case when check_status = '1' then 1 else 0 end)              as checked,
+		       sum(case when check_status = '2' then 1 else 0 end)              as missing,
+		       sum(case when check_status = '3' then 1 else 0 end)              as mismatch,
+		       sum(case when sap_location_code is not null and sap_location_code != '' then 1 else 0 end) as sapLocated
+		from equip_asset
+		where del_flag = '0'
+	</select>
+
+	<select id="selectPlantOptions" resultType="java.lang.String">
+		select distinct plant from equip_asset
+		where del_flag = '0' and plant is not null and plant != ''
+		order by plant
+	</select>
+
+	<select id="selectDeptOptions" resultType="java.util.HashMap">
+		select keeper_dept as code, max(keeper_dept_name) as name
+		from equip_asset
+		where del_flag = '0' and keeper_dept is not null and keeper_dept != ''
+		group by keeper_dept
+		order by keeper_dept
+	</select>
+
+	<select id="countByLocationId" parameterType="Long" resultType="int">
+		select count(*) from equip_asset
+		where location_id = #{locationId} and del_flag = '0'
+	</select>
+
+	<!-- 计划台数：排除房屋建筑物与土地使用权等不可贴码的固定资产 -->
+	<select id="countPlanAssets" parameterType="EquipAsset" resultType="int">
+		select count(*) from equip_asset
+		where del_flag = '0'
+		  and asset_class_name not in ('房屋及其建筑物', '土地使用权')
+			<if test="plant != null and plant != ''">
+				AND plant = #{plant}
+			</if>
+	</select>
+
+	<select id="selectUncheckedByTask" resultMap="EquipAssetResult">
+		<include refid="selectAssetVo"/>
+		where a.del_flag = '0'
+		  and asset_class_name not in ('房屋及其建筑物', '土地使用权')
+		  and not exists (
+		      select 1 from equip_check_record r
+		      where r.task_id = #{taskId} and r.asset_no = a.asset_no
+		  )
+		<if test="plant != null and plant != ''">
+			AND a.plant = #{plant}
+		</if>
+		order by a.plant, a.main_no
+	</select>
+
+	<!-- SAP 月度同步：只刷新 sap_* 镜像列，本地位置与核对字段一律不动 -->
+	<insert id="batchSyncFromSap">
+		insert into equip_asset (
+			main_no, sub_no, asset_no,
+			company_code, company_name, asset_class, asset_class_name, asset_desc, model_spec, serial_no,
+			purchase_type, plant, cost_center, cost_center_name, keeper_dept, keeper_dept_name, keeper_name,
+			status_desc, quantity, unit, sap_location_code, sap_location_name, sap_room,
+			sap_sync_time, del_flag, create_by, create_time
+		) values
+		<foreach collection="list" item="item" separator=",">
+			(#{item.mainNo}, #{item.subNo}, #{item.assetNo},
+			 #{item.companyCode}, #{item.companyName}, #{item.assetClass}, #{item.assetClassName},
+			 #{item.assetDesc}, #{item.modelSpec}, #{item.serialNo}, #{item.purchaseType},
+			 #{item.plant}, #{item.costCenter}, #{item.costCenterName}, #{item.keeperDept},
+			 #{item.keeperDeptName}, #{item.keeperName}, #{item.statusDesc}, #{item.quantity}, #{item.unit},
+			 #{item.sapLocationCode}, #{item.sapLocationName}, #{item.sapRoom},
+			 sysdate(), '0', #{item.createBy}, sysdate())
+		</foreach>
+		on duplicate key update
+			asset_no         = values(asset_no),
+			company_code     = values(company_code),
+			company_name     = values(company_name),
+			asset_class      = values(asset_class),
+			asset_class_name = values(asset_class_name),
+			asset_desc       = values(asset_desc),
+			model_spec       = values(model_spec),
+			serial_no        = values(serial_no),
+			purchase_type    = values(purchase_type),
+			plant            = values(plant),
+			cost_center      = values(cost_center),
+			cost_center_name = values(cost_center_name),
+			keeper_dept      = values(keeper_dept),
+			keeper_dept_name = values(keeper_dept_name),
+			keeper_name      = values(keeper_name),
+			status_desc      = values(status_desc),
+			quantity         = values(quantity),
+			unit             = values(unit),
+			sap_location_code = values(sap_location_code),
+			sap_location_name = values(sap_location_name),
+			sap_room          = values(sap_room),
+			sap_sync_time     = sysdate(),
+			del_flag          = '0',
+			update_time       = sysdate()
+	</insert>
+
+	<insert id="insertEquipAsset" parameterType="EquipAsset" useGeneratedKeys="true" keyProperty="assetId">
+		insert into equip_asset (
+			main_no, sub_no, asset_no, company_code, company_name, asset_class, asset_class_name,
+			asset_desc, model_spec, serial_no, purchase_type, plant, cost_center, cost_center_name,
+			keeper_dept, keeper_dept_name, keeper_name, status_desc, quantity, unit,
+			sap_location_code, sap_location_name, sap_room, sap_sync_time,
+			location_id, check_status, del_flag, create_by, create_time
+		) values (
+			#{mainNo}, #{subNo}, #{assetNo}, #{companyCode}, #{companyName}, #{assetClass}, #{assetClassName},
+			#{assetDesc}, #{modelSpec}, #{serialNo}, #{purchaseType}, #{plant}, #{costCenter}, #{costCenterName},
+			#{keeperDept}, #{keeperDeptName}, #{keeperName}, #{statusDesc}, #{quantity}, #{unit},
+			#{sapLocationCode}, #{sapLocationName}, #{sapRoom}, sysdate(),
+			#{locationId}, '0', '0', #{createBy}, sysdate()
+		)
+	</insert>
+
+	<update id="updateEquipAsset" parameterType="EquipAsset">
+		update equip_asset
+		<set>
+			<if test="remark != null">remark = #{remark},</if>
+			<if test="locationId != null">location_id = #{locationId},</if>
+			<if test="delFlag != null and delFlag != ''">del_flag = #{delFlag},</if>
+			<if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+			update_time = sysdate()
+		</set>
+		where asset_id = #{assetId}
+	</update>
+
+	<update id="updateCheckResult" parameterType="EquipAsset">
+		update equip_asset
+		set check_status     = #{checkStatus},
+			last_check_time  = sysdate(),
+			last_check_by    = #{lastCheckBy},
+			last_check_task  = #{lastCheckTask},
+			update_time      = sysdate()
+			<if test="locationId != null">
+			, location_id = #{locationId}
+			</if>
+		where asset_id = #{assetId}
+	</update>
+
+	<update id="markMissing">
+		update equip_asset
+		set check_status = '2', last_check_task = #{taskId}, update_time = sysdate()
+		where asset_id in
+		<foreach collection="list" item="id" open="(" separator="," close=")">
+			#{id}
+		</foreach>
+	</update>
+
+</mapper>

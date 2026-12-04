@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.equipment.mapper.EquipCheckRecordMapper">
+
+	<resultMap type="EquipCheckRecord" id="EquipCheckRecordResult">
+		<id     property="recordId"         column="record_id"          />
+		<result property="taskId"           column="task_id"            />
+		<result property="assetId"          column="asset_id"           />
+		<result property="assetNo"          column="asset_no"           />
+		<result property="assetDesc"        column="asset_desc"         />
+		<result property="scanLocationId"   column="scan_location_id"   />
+		<result property="scanLocationCode" column="scan_location_code" />
+		<result property="scanLocationName" column="scan_loc_name"      />
+		<result property="lastLocationId"   column="last_location_id"   />
+		<result property="lastLocationName" column="last_loc_name"      />
+		<result property="scanType"         column="scan_type"          />
+		<result property="checkResult"      column="check_result"       />
+		<result property="operator"         column="operator"           />
+		<result property="scanTime"         column="scan_time"          />
+		<result property="terminal"         column="terminal"           />
+		<result property="remark"           column="remark"             />
+	</resultMap>
+
+	<sql id="selectRecordVo">
+		select r.record_id, r.task_id, r.asset_id, r.asset_no, r.scan_location_id, r.scan_location_code,
+		       r.last_location_id, r.scan_type, r.check_result, r.operator, r.scan_time, r.terminal, r.remark,
+		       a.asset_desc,
+		       sl.location_name as scan_loc_name,
+		       ll.location_name as last_loc_name
+		from equip_check_record r
+		left join equip_asset a on a.asset_id = r.asset_id
+		left join equip_location sl on sl.location_id = r.scan_location_id
+		left join equip_location ll on ll.location_id = r.last_location_id
+	</sql>
+
+	<select id="selectRecordList" parameterType="EquipCheckRecord" resultMap="EquipCheckRecordResult">
+		<include refid="selectRecordVo"/>
+		<where>
+			<if test="taskId != null">
+				AND r.task_id = #{taskId}
+			</if>
+			<if test="assetNo != null and assetNo != ''">
+				AND r.asset_no like concat('%', #{assetNo}, '%')
+			</if>
+			<if test="checkResult != null and checkResult != ''">
+				AND r.check_result = #{checkResult}
+			</if>
+			<if test="scanLocationCode != null and scanLocationCode != ''">
+				AND r.scan_location_code = #{scanLocationCode}
+			</if>
+			<if test="operator != null and operator != ''">
+				AND r.operator like concat('%', #{operator}, '%')
+			</if>
+		</where>
+		order by r.record_id desc
+	</select>
+
+	<select id="selectRecordByTaskAsset" resultMap="EquipCheckRecordResult">
+		<include refid="selectRecordVo"/>
+		where r.task_id = #{taskId} and r.asset_no = #{assetNo}
+		limit 1
+	</select>
+
+	<select id="countScanByTask" parameterType="Long" resultType="int">
+		select count(*) from equip_check_record where task_id = #{taskId}
+	</select>
+
+	<select id="countDiffByTask" parameterType="Long" resultType="int">
+		select count(*) from equip_check_record
+		where task_id = #{taskId} and check_result in ('2', '3', '4')
+	</select>
+
+	<insert id="insertRecord" parameterType="EquipCheckRecord" useGeneratedKeys="true" keyProperty="recordId">
+		insert into equip_check_record (
+			task_id, asset_id, asset_no, scan_location_id, scan_location_code, last_location_id,
+			scan_type, check_result, operator, scan_time, terminal, remark
+		) values (
+			#{taskId}, #{assetId}, #{assetNo}, #{scanLocationId}, #{scanLocationCode}, #{lastLocationId},
+			#{scanType}, #{checkResult}, #{operator}, sysdate(), #{terminal}, #{remark}
+		)
+	</insert>
+
+</mapper>

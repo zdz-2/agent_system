@@ -64,9 +64,9 @@ export const constantRoutes = [
     children: [
       {
         path: "/index",
-        component: () => import("@/views/index"),
+        component: () => import("@/views/equipment/asset/index"),
         name: "Index",
-        meta: { title: "eero MES 智能助手", icon: "monitor", affix: true },
+        meta: { title: "设备资产台账", icon: "monitor", affix: true },
       },
     ],
   },

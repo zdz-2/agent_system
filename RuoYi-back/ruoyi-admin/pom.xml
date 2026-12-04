@@ -54,6 +54,12 @@
             <artifactId>ruoyi-generator</artifactId>
         </dependency>
 
+            <!-- 设备资产盘点模块-->
+        <dependency>
+            <groupId>com.ruoyi</groupId>
+            <artifactId>ruoyi-equipment</artifactId>
+        </dependency>
+
     </dependencies>
 
     <build>
