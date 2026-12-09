@@ -107,10 +107,7 @@ public class EquipAssetServiceImpl implements IEquipAssetService
         stats.putIfAbsent("total", 0);
         for (String key : new String[] { "located", "checked", "missing", "mismatch", "sapLocated" })
         {
-            if (stats.get(key) == null)
-            {
-                stats.put(key, 0);
-            }
+            stats.putIfAbsent(key, 0);
         }
         long total = ((Number) stats.get("total")).longValue();
         long located = ((Number) stats.get("located")).longValue();
@@ -137,17 +134,17 @@ public class EquipAssetServiceImpl implements IEquipAssetService
         {
             return false;
         }
-        String subNo = cleanNo(asset.getSubNo());
-        if (StringUtils.isEmpty(subNo))
+        StringBuilder subNo = new StringBuilder(cleanNo(asset.getSubNo()));
+        if (StringUtils.isEmpty(subNo.toString()))
         {
-            subNo = "0000";
+            subNo = new StringBuilder("0000");
         }
         while (subNo.length() < 4)
         {
-            subNo = "0" + subNo;
+            subNo.insert(0, "0");
         }
         asset.setMainNo(mainNo);
-        asset.setSubNo(subNo);
+        asset.setSubNo(subNo.toString());
         asset.setAssetNo(mainNo + "-" + subNo);
         asset.setCreateBy(operName);
 

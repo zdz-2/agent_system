@@ -17,8 +17,10 @@ public interface EquipCheckRecordMapper
     /** 查询某任务下某资产是否已扫（幂等判断） */
     public EquipCheckRecord selectRecordByTaskAsset(@Param("taskId") Long taskId, @Param("assetNo") String assetNo);
 
-    /** 新增记录 */
-    public int insertRecord(EquipCheckRecord record);
+    /**
+     * 新增记录
+     */
+    public void insertRecord(EquipCheckRecord record);
 
     /** 统计任务已扫台数 */
     public int countScanByTask(Long taskId);

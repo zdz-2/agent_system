@@ -3,6 +3,7 @@ package com.ruoyi.equipment.domain;
 import java.util.ArrayList;
 import java.util.List;
 import com.ruoyi.common.core.domain.BaseEntity;
+import lombok.Data;
 
 /**
  * 设备位置对象 equip_location
@@ -12,6 +13,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  *
  * @author ruoyi
  */
+@Data
 public class EquipLocation extends BaseEntity
 {
     private static final long serialVersionUID = 1L;
@@ -48,37 +50,4 @@ public class EquipLocation extends BaseEntity
 
     /** 该位置下资产台数（统计用） */
     private Integer assetCount;
-
-    public Long getLocationId() { return locationId; }
-    public void setLocationId(Long locationId) { this.locationId = locationId; }
-
-    public Long getParentId() { return parentId; }
-    public void setParentId(Long parentId) { this.parentId = parentId; }
-
-    public String getAncestors() { return ancestors; }
-    public void setAncestors(String ancestors) { this.ancestors = ancestors; }
-
-    public String getLocationCode() { return locationCode; }
-    public void setLocationCode(String locationCode) { this.locationCode = locationCode; }
-
-    public String getLocationName() { return locationName; }
-    public void setLocationName(String locationName) { this.locationName = locationName; }
-
-    public String getLocationType() { return locationType; }
-    public void setLocationType(String locationType) { this.locationType = locationType; }
-
-    public Integer getOrderNum() { return orderNum; }
-    public void setOrderNum(Integer orderNum) { this.orderNum = orderNum; }
-
-    public String getStatus() { return status; }
-    public void setStatus(String status) { this.status = status; }
-
-    public String getDelFlag() { return delFlag; }
-    public void setDelFlag(String delFlag) { this.delFlag = delFlag; }
-
-    public List<EquipLocation> getChildren() { return children; }
-    public void setChildren(List<EquipLocation> children) { this.children = children; }
-
-    public Integer getAssetCount() { return assetCount; }
-    public void setAssetCount(Integer assetCount) { this.assetCount = assetCount; }
 }

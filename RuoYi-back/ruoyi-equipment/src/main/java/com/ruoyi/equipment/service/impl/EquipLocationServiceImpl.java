@@ -90,11 +90,7 @@ public class EquipLocationServiceImpl implements IEquipLocationService
     {
         Long locationId = location.getLocationId() == null ? -1L : location.getLocationId();
         EquipLocation info = locationMapper.checkLocationCodeUnique(location.getLocationCode());
-        if (StringUtils.isNotNull(info) && !info.getLocationId().equals(locationId))
-        {
-            return false;
-        }
-        return true;
+        return !StringUtils.isNotNull(info) || info.getLocationId().equals(locationId);
     }
 
     @Override

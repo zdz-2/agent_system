@@ -3,12 +3,14 @@ package com.ruoyi.equipment.domain;
 import java.io.Serializable;
 import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import lombok.Data;
 
 /**
  * 设备盘点记录对象 equip_check_record
  *
  * @author ruoyi
  */
+@Data
 public class EquipCheckRecord implements Serializable
 {
     private static final long serialVersionUID = 1L;
@@ -61,52 +63,4 @@ public class EquipCheckRecord implements Serializable
 
     /** 备注 */
     private String remark;
-
-    public Long getRecordId() { return recordId; }
-    public void setRecordId(Long recordId) { this.recordId = recordId; }
-
-    public Long getTaskId() { return taskId; }
-    public void setTaskId(Long taskId) { this.taskId = taskId; }
-
-    public Long getAssetId() { return assetId; }
-    public void setAssetId(Long assetId) { this.assetId = assetId; }
-
-    public String getAssetNo() { return assetNo; }
-    public void setAssetNo(String assetNo) { this.assetNo = assetNo; }
-
-    public String getAssetDesc() { return assetDesc; }
-    public void setAssetDesc(String assetDesc) { this.assetDesc = assetDesc; }
-
-    public Long getScanLocationId() { return scanLocationId; }
-    public void setScanLocationId(Long scanLocationId) { this.scanLocationId = scanLocationId; }
-
-    public String getScanLocationCode() { return scanLocationCode; }
-    public void setScanLocationCode(String scanLocationCode) { this.scanLocationCode = scanLocationCode; }
-
-    public String getScanLocationName() { return scanLocationName; }
-    public void setScanLocationName(String scanLocationName) { this.scanLocationName = scanLocationName; }
-
-    public Long getLastLocationId() { return lastLocationId; }
-    public void setLastLocationId(Long lastLocationId) { this.lastLocationId = lastLocationId; }
-
-    public String getLastLocationName() { return lastLocationName; }
-    public void setLastLocationName(String lastLocationName) { this.lastLocationName = lastLocationName; }
-
-    public String getScanType() { return scanType; }
-    public void setScanType(String scanType) { this.scanType = scanType; }
-
-    public String getCheckResult() { return checkResult; }
-    public void setCheckResult(String checkResult) { this.checkResult = checkResult; }
-
-    public String getOperator() { return operator; }
-    public void setOperator(String operator) { this.operator = operator; }
-
-    public Date getScanTime() { return scanTime; }
-    public void setScanTime(Date scanTime) { this.scanTime = scanTime; }
-
-    public String getTerminal() { return terminal; }
-    public void setTerminal(String terminal) { this.terminal = terminal; }
-
-    public String getRemark() { return remark; }
-    public void setRemark(String remark) { this.remark = remark; }
 }
