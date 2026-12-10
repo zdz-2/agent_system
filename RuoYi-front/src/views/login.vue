@@ -174,7 +174,19 @@ function handleLogin() {
             }
             return acc;
           }, {});
-          router.push({ path: redirect.value || "/", query: otherQueryParams });
+          // 手机扫码入口 /m/device?code=xxx 这类带查询参数的地址，
+          // 需要拆成 path + query 再跳转，否则 ? 会被当成路径的一部分导致 404
+          const target = redirect.value;
+          if (target && target.indexOf("?") > -1) {
+            const [path, search] = target.split("?");
+            const query = {};
+            new URLSearchParams(search).forEach((v, k) => {
+              query[k] = v;
+            });
+            router.push({ path, query });
+          } else {
+            router.push({ path: target || "/", query: otherQueryParams });
+          }
         })
         .catch(() => {
           loading.value = false;

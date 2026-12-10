@@ -33,6 +33,18 @@
             <scope>provided</scope>
         </dependency>
 
+        <!-- 二维码生成（设备标签批量打印） -->
+        <dependency>
+            <groupId>com.google.zxing</groupId>
+            <artifactId>core</artifactId>
+            <version>3.5.3</version>
+        </dependency>
+        <dependency>
+            <groupId>com.google.zxing</groupId>
+            <artifactId>javase</artifactId>
+            <version>3.5.3</version>
+        </dependency>
+
     </dependencies>
 
 </project>

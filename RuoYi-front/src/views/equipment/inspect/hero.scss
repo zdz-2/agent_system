@@ -1,0 +1,122 @@
+// 点检 / 维修页面共用主视觉
+@use "../shared.scss" as *;
+
+.eq-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  padding: 28px 32px;
+  border-radius: 20px;
+  overflow: hidden;
+  color: #fff;
+  background:
+    radial-gradient(720px 260px at 90% -30%, rgba(88, 176, 255, 0.26), transparent 62%),
+    linear-gradient(135deg, #081326 0%, #0d2144 58%, #143a66 100%);
+  box-shadow: 0 24px 54px rgba(9, 24, 48, 0.26);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+    background-size: 34px 34px;
+    mask-image: radial-gradient(560px 300px at 78% 20%, #000, transparent 78%);
+    pointer-events: none;
+  }
+
+  .hero-main {
+    position: relative;
+    z-index: 1;
+    max-width: 640px;
+  }
+
+  .hero-eyebrow {
+    margin: 0 0 10px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(173, 205, 255, 0.72);
+  }
+
+  .hero-title {
+    margin: 0;
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  .hero-desc {
+    margin: 10px 0 0;
+    max-width: 560px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: rgba(214, 228, 248, 0.82);
+  }
+
+  .hero-side {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: flex-end;
+  }
+
+  .hero-chip {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 104px;
+    padding: 12px 16px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(6px);
+
+    .chip-num {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chip-cap {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: rgba(196, 216, 246, 0.78);
+    }
+
+    &.is-green .chip-num {
+      color: #7cf2b0;
+    }
+
+    &.is-amber .chip-num {
+      color: #ffcc7a;
+    }
+
+    &.is-rose .chip-num {
+      color: #ff9dae;
+    }
+
+    &.is-blue .chip-num {
+      color: #9cc7ff;
+    }
+  }
+}
+
+@media (max-width: 900px) {
+  .eq-hero {
+    flex-direction: column;
+    align-items: flex-start;
+
+    .hero-side {
+      justify-content: flex-start;
+    }
+  }
+}

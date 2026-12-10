@@ -1,6 +1,11 @@
 package com.ruoyi.web.controller.equipment;
 
+import java.io.IOException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -18,9 +23,12 @@ import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
+import com.ruoyi.common.exception.ServiceException;
+import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.equipment.domain.EquipAsset;
 import com.ruoyi.equipment.service.IEquipAssetService;
+import com.ruoyi.equipment.util.EquipQrLabelUtil;
 
 /**
  * 资产台账 Controller
@@ -77,6 +85,45 @@ public class EquipAssetController extends BaseController
         List<EquipAsset> list = assetService.selectEquipAssetList(equipAsset);
         ExcelUtil<EquipAsset> util = new ExcelUtil<>(EquipAsset.class);
         util.exportExcel(response, list, "资产台账");
+    }
+
+    /**
+     * 批量生成设备二维码标签（ZIP 下载）
+     *
+     * 前端在台账页勾选设备后调用，assetNos 为逗号分隔的资产编号全码，单次上限 500 台。
+     */
+    @PreAuthorize("@ss.hasPermi('equipment:asset:export')")
+    @Log(title = "资产台账", businessType = BusinessType.EXPORT)
+    @PostMapping("/qrcode")
+    public void qrcode(HttpServletResponse response, @RequestParam("assetNos") String assetNos) throws IOException
+    {
+        List<String> codes = Arrays.stream(assetNos.split(","))
+                .map(String::trim)
+                .filter(StringUtils::isNotEmpty)
+                .distinct()
+                .collect(Collectors.toList());
+        if (codes.isEmpty())
+        {
+            throw new ServiceException("请先勾选要打印的设备");
+        }
+        if (codes.size() > 500)
+        {
+            throw new ServiceException("单次最多生成 500 张二维码标签，请分批导出");
+        }
+        List<EquipAsset> assets = assetService.selectByAssetNos(codes);
+        if (assets.isEmpty())
+        {
+            throw new ServiceException("未查询到所选设备，请确认资产编号是否正确");
+        }
+        byte[] zip = EquipQrLabelUtil.zip(assets);
+        String fileName = URLEncoder.encode("设备二维码标签.zip", StandardCharsets.UTF_8).replace("+", "%20");
+        response.reset();
+        response.setContentType("application/zip");
+        response.setCharacterEncoding("utf-8");
+        response.setHeader("Content-Disposition", "attachment; filename*=utf-8''" + fileName);
+        response.setContentLength(zip.length);
+        response.getOutputStream().write(zip);
+        response.getOutputStream().flush();
     }
 
     /**

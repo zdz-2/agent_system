@@ -20,6 +20,9 @@ public interface EquipAssetMapper
     /** 按扫码内容查询（兼容 主编号 / 全码 / 主+子拼接 三种写法） */
     public EquipAsset selectEquipAssetByCode(String code);
 
+    /** 按资产编号全码批量查询（二维码标签打印） */
+    public List<EquipAsset> selectByAssetNos(@Param("list") List<String> assetNos);
+
     /** 批量 SAP 同步（on duplicate key 只刷新 sap_* 列，不动本地字段） */
     public int batchSyncFromSap(@Param("list") List<EquipAsset> list);
 
@@ -31,6 +34,12 @@ public interface EquipAssetMapper
 
     /** 扫码核对后回写位置与核对状态 */
     public int updateCheckResult(EquipAsset equipAsset);
+
+    /** 点检完成后回写最近点检时间与结果，异常时设备置为待修 */
+    public int updateInspectResult(@Param("assetId") Long assetId, @Param("result") String result);
+
+    /** 工单完工后恢复设备运行状态 */
+    public int updateDevStatus(@Param("assetId") Long assetId, @Param("devStatus") String devStatus);
 
     /** 批量标记盘亏（任务结束后对未扫资产打标） */
     public int markMissing(@Param("list") List<Long> assetIds, @Param("taskId") Long taskId);
@@ -52,4 +61,7 @@ public interface EquipAssetMapper
 
     /** 保管部门下拉取值（编码 + 名称） */
     public List<java.util.Map<String, Object>> selectDeptOptions();
+
+    /** 资产分类下拉取值（编码 + 名称） */
+    public List<java.util.Map<String, Object>> selectClassOptions();
 }

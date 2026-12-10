@@ -19,6 +19,9 @@ public interface IEquipAssetService
     /** 按扫码内容查询 */
     public EquipAsset selectEquipAssetByCode(String code);
 
+    /** 按资产编号全码批量查询（二维码标签打印用） */
+    public List<EquipAsset> selectByAssetNos(List<String> assetNos);
+
     /** 更新本地维护字段（位置、备注等） */
     public int updateEquipAsset(EquipAsset equipAsset);
 

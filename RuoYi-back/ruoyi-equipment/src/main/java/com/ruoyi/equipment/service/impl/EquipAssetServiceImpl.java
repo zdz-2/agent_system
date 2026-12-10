@@ -50,6 +50,16 @@ public class EquipAssetServiceImpl implements IEquipAssetService
     }
 
     @Override
+    public List<EquipAsset> selectByAssetNos(List<String> assetNos)
+    {
+        if (assetNos == null || assetNos.isEmpty())
+        {
+            return new ArrayList<>();
+        }
+        return assetMapper.selectByAssetNos(assetNos);
+    }
+
+    @Override
     public int updateEquipAsset(EquipAsset equipAsset)
     {
         return assetMapper.updateEquipAsset(equipAsset);
@@ -121,6 +131,7 @@ public class EquipAssetServiceImpl implements IEquipAssetService
         Map<String, Object> options = new HashMap<>();
         options.put("plants", assetMapper.selectPlantOptions());
         options.put("depts", assetMapper.selectDeptOptions());
+        options.put("classes", assetMapper.selectClassOptions());
         return options;
     }
 
@@ -148,8 +159,34 @@ public class EquipAssetServiceImpl implements IEquipAssetService
         asset.setAssetNo(mainNo + "-" + subNo);
         asset.setCreateBy(operName);
 
+        // 新导入的设备按分类默认判定是否纳入点检：列管资产、房屋土地、电脑办公不参与
+        if (StringUtils.isEmpty(asset.getInspectFlag()))
+        {
+            asset.setInspectFlag(isInspectable(asset.getAssetClassName()) ? "1" : "0");
+        }
+
         if (StringUtils.isEmpty(asset.getCompanyCode())) { asset.setCompanyCode(""); }
         if (asset.getQuantity() == null) { asset.setQuantity(BigDecimal.ONE); }
+        return true;
+    }
+
+    /**
+     * 是否纳入点检：生产类设备参与，低值列管资产、房屋土地、IT 办公设备不参与
+     */
+    private boolean isInspectable(String assetClassName)
+    {
+        if (StringUtils.isEmpty(assetClassName))
+        {
+            return false;
+        }
+        String name = assetClassName.trim();
+        for (String exclude : new String[] { "列管资产", "房屋", "土地使用权", "电脑设备", "办公设备" })
+        {
+            if (name.contains(exclude))
+            {
+                return false;
+            }
+        }
         return true;
     }
 

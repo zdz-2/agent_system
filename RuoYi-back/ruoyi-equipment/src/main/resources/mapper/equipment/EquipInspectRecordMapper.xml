@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.equipment.mapper.EquipInspectRecordMapper">
+
+	<resultMap type="EquipInspectRecord" id="EquipInspectRecordResult">
+		<id     property="recordId"      column="record_id"      />
+		<result property="recordNo"      column="record_no"      />
+		<result property="assetId"       column="asset_id"       />
+		<result property="assetNo"       column="asset_no"       />
+		<result property="assetName"     column="asset_name"     />
+		<result property="locationId"    column="location_id"    />
+		<result property="locationCode"  column="location_code"  />
+		<result property="locationPath"  column="location_path"  />
+		<result property="inspector"     column="inspector"      />
+		<result property="checkTime"     column="check_time"     />
+		<result property="result"        column="result"         />
+		<result property="itemCount"     column="item_count"     />
+		<result property="abnormalCount" column="abnormal_count" />
+		<result property="detailJson"    column="detail_json"    />
+		<result property="photoUrls"     column="photo_urls"     />
+		<result property="orderId"       column="order_id"       />
+		<result property="terminal"      column="terminal"       />
+		<result property="orderNo"       column="order_no"       />
+		<result property="orderStatus"   column="order_status"   />
+		<result property="remark"        column="remark"         />
+		<result property="createBy"      column="create_by"      />
+		<result property="createTime"    column="create_time"    />
+	</resultMap>
+
+	<sql id="selectRecordVo">
+		select r.record_id, r.record_no, r.asset_id, r.asset_no, r.asset_name,
+		       r.location_id, r.location_code, r.location_path, r.inspector, r.check_time,
+		       r.result, r.item_count, r.abnormal_count, r.detail_json, r.photo_urls,
+		       r.order_id, r.remark, r.terminal, r.create_by, r.create_time,
+		       o.order_no as order_no, o.status as order_status
+		from eq_inspect_record r
+		left join eq_repair_order o on o.order_id = r.order_id
+	</sql>
+
+	<select id="selectRecordList" parameterType="EquipInspectRecord" resultMap="EquipInspectRecordResult">
+		<include refid="selectRecordVo"/>
+		<where>
+			<if test="assetNo != null and assetNo != ''">
+				AND r.asset_no like concat('%', #{assetNo}, '%')
+			</if>
+			<if test="assetName != null and assetName != ''">
+				AND r.asset_name like concat('%', #{assetName}, '%')
+			</if>
+			<if test="inspector != null and inspector != ''">
+				AND r.inspector like concat('%', #{inspector}, '%')
+			</if>
+			<if test="result != null and result != ''">
+				AND r.result = #{result}
+			</if>
+			<if test="params.beginTime != null and params.beginTime != ''">
+				AND date_format(r.check_time,'%y%m%d') &gt;= date_format(#{params.beginTime},'%y%m%d')
+			</if>
+			<if test="params.endTime != null and params.endTime != ''">
+				AND date_format(r.check_time,'%y%m%d') &lt;= date_format(#{params.endTime},'%y%m%d')
+			</if>
+		</where>
+		order by r.check_time desc, r.record_id desc
+	</select>
+
+	<select id="selectRecordById" parameterType="Long" resultMap="EquipInspectRecordResult">
+		<include refid="selectRecordVo"/>
+		where r.record_id = #{recordId}
+	</select>
+
+	<select id="selectLastByAsset" parameterType="String" resultMap="EquipInspectRecordResult">
+		<include refid="selectRecordVo"/>
+		where r.asset_no = #{assetNo}
+		order by r.check_time desc, r.record_id desc
+		limit 1
+	</select>
+
+	<insert id="insertRecord" parameterType="EquipInspectRecord" useGeneratedKeys="true" keyProperty="recordId">
+		insert into eq_inspect_record (
+			record_no, asset_id, asset_no, asset_name, location_id, location_code, location_path,
+			inspector, check_time, result, item_count, abnormal_count, detail_json, photo_urls,
+			remark, terminal, order_id, create_by, create_time
+		) values (
+			#{recordNo}, #{assetId}, #{assetNo}, #{assetName}, #{locationId}, #{locationCode}, #{locationPath},
+			#{inspector}, sysdate(), #{result}, #{itemCount}, #{abnormalCount}, #{detailJson}, #{photoUrls},
+			#{remark}, #{terminal}, #{orderId}, #{createBy}, sysdate()
+		)
+	</insert>
+
+	<update id="updateOrderId">
+		update eq_inspect_record set order_id = #{orderId} where record_id = #{recordId}
+	</update>
+
+	<select id="selectStats" resultType="java.util.HashMap">
+		select count(1)                                                              as total,
+		       sum(case when date_format(check_time,'%Y-%m-%d') = date_format(sysdate(),'%Y-%m-%d') then 1 else 0 end) as today,
+		       sum(case when date_format(check_time,'%Y-%m-%d') = date_format(sysdate(),'%Y-%m-%d') and result = '1' then 1 else 0 end) as todayAbnormal,
+		       sum(case when result = '1' then 1 else 0 end)                          as abnormal,
+		       count(distinct asset_no)                                              as assets,
+		       count(distinct inspector)                                             as inspectors
+		from eq_inspect_record
+	</select>
+
+</mapper>

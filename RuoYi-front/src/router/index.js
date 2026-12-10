@@ -38,6 +38,12 @@ export const constantRoutes = [
     ],
   },
   {
+    path: "/m/device",
+    component: () => import("@/views/mobile/device/index.vue"),
+    name: "MobileDevice",
+    meta: { title: "设备扫码点检" },
+  },
+  {
     path: "/login",
     component: () => import("@/views/login"),
     hidden: true,

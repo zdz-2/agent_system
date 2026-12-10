@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.equipment.mapper.EquipRepairOrderMapper">
+
+	<resultMap type="EquipRepairOrder" id="EquipRepairOrderResult">
+		<id     property="orderId"     column="order_id"      />
+		<result property="orderNo"     column="order_no"      />
+		<result property="assetId"     column="asset_id"      />
+		<result property="assetNo"     column="asset_no"      />
+		<result property="assetName"   column="asset_name"    />
+		<result property="locationId"  column="location_id"   />
+		<result property="locationPath" column="location_path" />
+		<result property="recordId"    column="record_id"     />
+		<result property="faultDesc"   column="fault_desc"    />
+		<result property="beforePhotos" column="before_photos" />
+		<result property="reporter"    column="reporter"      />
+		<result property="reportTime"  column="report_time"   />
+		<result property="repairer"    column="repairer"      />
+		<result property="acceptTime"  column="accept_time"   />
+		<result property="solution"    column="solution"      />
+		<result property="afterPhotos" column="after_photos"  />
+		<result property="status"      column="status"        />
+		<result property="finishTime"  column="finish_time"   />
+		<result property="overdue"     column="overdue"       />
+		<result property="remark"      column="remark"        />
+		<result property="createBy"    column="create_by"     />
+		<result property="createTime"  column="create_time"   />
+	</resultMap>
+
+	<sql id="selectOrderVo">
+		select o.order_id, o.order_no, o.asset_id, o.asset_no, o.asset_name,
+		       o.location_id, o.location_path, o.record_id, o.fault_desc, o.before_photos,
+		       o.reporter, o.report_time, o.repairer, o.accept_time, o.solution, o.after_photos,
+		       o.status, o.finish_time, o.remark, o.create_by, o.create_time,
+		       case when o.status = '0' and timestampdiff(hour, o.report_time, sysdate()) &gt;= 24 then '1' else '0' end as overdue
+		from eq_repair_order o
+	</sql>
+
+	<select id="selectOrderList" parameterType="EquipRepairOrder" resultMap="EquipRepairOrderResult">
+		<include refid="selectOrderVo"/>
+		<where>
+			<if test="assetNo != null and assetNo != ''">
+				AND o.asset_no like concat('%', #{assetNo}, '%')
+			</if>
+			<if test="assetName != null and assetName != ''">
+				AND o.asset_name like concat('%', #{assetName}, '%')
+			</if>
+			<if test="status != null and status != ''">
+				AND o.status = #{status}
+			</if>
+			<if test="reporter != null and reporter != ''">
+				AND o.reporter like concat('%', #{reporter}, '%')
+			</if>
+			<if test="repairer != null and repairer != ''">
+				AND o.repairer like concat('%', #{repairer}, '%')
+			</if>
+			<if test="params.beginTime != null and params.beginTime != ''">
+				AND date_format(o.report_time,'%y%m%d') &gt;= date_format(#{params.beginTime},'%y%m%d')
+			</if>
+			<if test="params.endTime != null and params.endTime != ''">
+				AND date_format(o.report_time,'%y%m%d') &lt;= date_format(#{params.endTime},'%y%m%d')
+			</if>
+		</where>
+		order by case o.status when '0' then 0 when '1' then 1 else 2 end, o.report_time asc
+	</select>
+
+	<select id="selectOrderById" parameterType="Long" resultMap="EquipRepairOrderResult">
+		<include refid="selectOrderVo"/>
+		where o.order_id = #{orderId}
+	</select>
+
+	<select id="selectOpenByAsset" parameterType="String" resultMap="EquipRepairOrderResult">
+		<include refid="selectOrderVo"/>
+		where o.asset_no = #{assetNo} and o.status in ('0','1')
+		order by o.report_time desc
+		limit 1
+	</select>
+
+	<insert id="insertOrder" parameterType="EquipRepairOrder" useGeneratedKeys="true" keyProperty="orderId">
+		insert into eq_repair_order (
+			order_no, asset_id, asset_no, asset_name, location_id, location_path, record_id,
+			fault_desc, before_photos, reporter, report_time, status, remark, create_by, create_time
+		) values (
+			#{orderNo}, #{assetId}, #{assetNo}, #{assetName}, #{locationId}, #{locationPath}, #{recordId},
+			#{faultDesc}, #{beforePhotos}, #{reporter}, sysdate(), '0', #{remark}, #{createBy}, sysdate()
+		)
+	</insert>
+
+	<update id="acceptOrder" parameterType="EquipRepairOrder">
+		update eq_repair_order
+		set status = '1', repairer = #{repairer}, accept_time = sysdate(), update_time = sysdate()
+		where order_id = #{orderId} and status = '0'
+	</update>
+
+	<update id="finishOrder" parameterType="EquipRepairOrder">
+		update eq_repair_order
+		set status = '2', solution = #{solution}, after_photos = #{afterPhotos},
+		    repairer = #{repairer}, finish_time = sysdate(), update_time = sysdate()
+		where order_id = #{orderId} and status in ('0','1')
+	</update>
+
+	<select id="selectStats" resultType="java.util.HashMap">
+		select count(1)                                                                   as total,
+		       sum(case when status = '0' then 1 else 0 end)                              as waiting,
+		       sum(case when status = '1' then 1 else 0 end)                              as repairing,
+		       sum(case when status = '2' then 1 else 0 end)                              as finished,
+		       sum(case when date_format(report_time,'%Y-%m-%d') = date_format(sysdate(),'%Y-%m-%d') then 1 else 0 end) as todayNew,
+		       sum(case when status = '0' and timestampdiff(hour, report_time, sysdate()) &gt;= 24 then 1 else 0 end) as overdue,
+		       sum(case when status = '2' and finish_time is not null
+		                then timestampdiff(minute, report_time, finish_time) else 0 end)  as totalMinutes
+		from eq_repair_order
+	</select>
+
+</mapper>

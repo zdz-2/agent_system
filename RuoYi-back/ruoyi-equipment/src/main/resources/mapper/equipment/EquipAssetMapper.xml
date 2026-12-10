@@ -14,6 +14,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 		<result property="assetClass"      column="asset_class"      />
 		<result property="assetClassName"  column="asset_class_name" />
 		<result property="assetDesc"       column="asset_desc"       />
+		<result property="nameEn"          column="name_en"          />
+		<result property="nameVi"          column="name_vi"          />
 		<result property="modelSpec"       column="model_spec"       />
 		<result property="serialNo"        column="serial_no"        />
 		<result property="purchaseType"    column="purchase_type"    />
@@ -36,6 +38,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 		<result property="locationCode"    column="loc_code"          />
 		<result property="locationName"    column="loc_name"          />
 		<result property="checkStatus"     column="check_status"      />
+		<result property="devStatus"       column="dev_status"       />
+		<result property="inspectFlag"     column="inspect_flag"     />
+		<result property="lastInspectTime" column="last_inspect_time" />
+		<result property="lastInspectResult" column="last_inspect_result" />
 		<result property="lastCheckTime"   column="last_check_time"   />
 		<result property="lastCheckBy"     column="last_check_by"     />
 		<result property="lastCheckTask"   column="last_check_task"   />
@@ -49,11 +55,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
 	<sql id="selectAssetVo">
 		select a.asset_id, a.main_no, a.sub_no, a.asset_no, a.company_code, a.company_name,
-		       a.asset_class, a.asset_class_name, a.asset_desc, a.model_spec, a.serial_no, a.purchase_type,
+		       a.asset_class, a.asset_class_name, a.asset_desc, a.name_en, a.name_vi, a.model_spec, a.serial_no, a.purchase_type,
 		       a.plant, a.cost_center, a.cost_center_name, a.keeper_dept, a.keeper_dept_name, a.keeper_name,
 		       a.status_desc, a.quantity, a.unit, a.capital_date, a.original_value,
 		       a.sap_location_code, a.sap_location_name, a.sap_room, a.sap_sync_time,
-		       a.location_id, a.check_status, a.last_check_time, a.last_check_by, a.last_check_task,
+		       a.location_id, a.check_status, a.dev_status, a.inspect_flag,
+		       a.last_inspect_time, a.last_inspect_result, a.last_check_time, a.last_check_by, a.last_check_task,
 		       a.del_flag, a.create_by, a.create_time, a.update_by, a.update_time, a.remark,
 		       l.location_code as loc_code, l.location_name as loc_name
 		from equip_asset a
@@ -91,6 +98,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 			<if test="checkStatus != null and checkStatus != ''">
 				AND a.check_status = #{checkStatus}
 			</if>
+			<if test="devStatus != null and devStatus != ''">
+				AND a.dev_status = #{devStatus}
+			</if>
+			<if test="inspectFlag != null and inspectFlag != ''">
+				AND a.inspect_flag = #{inspectFlag}
+			</if>
 			<if test="params.beginTime != null and params.beginTime != ''">
 				AND date_format(a.last_check_time,'%y%m%d') &gt;= date_format(#{params.beginTime},'%y%m%d')
 			</if>
@@ -113,6 +126,15 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 		       or a.main_no = #{code}
 		       or concat(a.main_no, a.sub_no) = #{code})
 		limit 1
+	</select>
+
+	<select id="selectByAssetNos" resultMap="EquipAssetResult">
+		<include refid="selectAssetVo"/>
+		where a.del_flag = '0' and a.asset_no in
+		<foreach collection="list" item="no" open="(" separator="," close=")">
+			#{no}
+		</foreach>
+		order by a.main_no, a.sub_no
 	</select>
 
 	<select id="selectAssetStats" resultType="java.util.HashMap">
@@ -138,6 +160,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 		where del_flag = '0' and keeper_dept is not null and keeper_dept != ''
 		group by keeper_dept
 		order by keeper_dept
+	</select>
+
+	<select id="selectClassOptions" resultType="java.util.HashMap">
+		select asset_class as code, max(asset_class_name) as name
+		from equip_asset
+		where del_flag = '0' and asset_class is not null and asset_class != ''
+		group by asset_class
+		order by asset_class
 	</select>
 
 	<select id="countByLocationId" parameterType="Long" resultType="int">
@@ -176,7 +206,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 			company_code, company_name, asset_class, asset_class_name, asset_desc, model_spec, serial_no,
 			purchase_type, plant, cost_center, cost_center_name, keeper_dept, keeper_dept_name, keeper_name,
 			status_desc, quantity, unit, sap_location_code, sap_location_name, sap_room,
-			sap_sync_time, del_flag, create_by, create_time
+			sap_sync_time, inspect_flag, del_flag, create_by, create_time
 		) values
 		<foreach collection="list" item="item" separator=",">
 			(#{item.mainNo}, #{item.subNo}, #{item.assetNo},
@@ -185,7 +215,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 			 #{item.plant}, #{item.costCenter}, #{item.costCenterName}, #{item.keeperDept},
 			 #{item.keeperDeptName}, #{item.keeperName}, #{item.statusDesc}, #{item.quantity}, #{item.unit},
 			 #{item.sapLocationCode}, #{item.sapLocationName}, #{item.sapRoom},
-			 sysdate(), '0', #{item.createBy}, sysdate())
+			 sysdate(), #{item.inspectFlag}, '0', #{item.createBy}, sysdate())
 		</foreach>
 		on duplicate key update
 			asset_no         = values(asset_no),
@@ -235,10 +265,29 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 		<set>
 			<if test="remark != null">remark = #{remark},</if>
 			<if test="locationId != null">location_id = #{locationId},</if>
+			<if test="nameEn != null">name_en = #{nameEn},</if>
+			<if test="nameVi != null">name_vi = #{nameVi},</if>
+			<if test="inspectFlag != null and inspectFlag != ''">inspect_flag = #{inspectFlag},</if>
+			<if test="devStatus != null and devStatus != ''">dev_status = #{devStatus},</if>
 			<if test="delFlag != null and delFlag != ''">del_flag = #{delFlag},</if>
 			<if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
 			update_time = sysdate()
 		</set>
+		where asset_id = #{assetId}
+	</update>
+
+	<update id="updateInspectResult">
+		update equip_asset
+		set last_inspect_time = sysdate(),
+			last_inspect_result = #{result},
+			dev_status = case when #{result} = '1' then '1' else '0' end,
+			update_time = sysdate()
+		where asset_id = #{assetId}
+	</update>
+
+	<update id="updateDevStatus">
+		update equip_asset
+		set dev_status = #{devStatus}, update_time = sysdate()
 		where asset_id = #{assetId}
 	</update>
 

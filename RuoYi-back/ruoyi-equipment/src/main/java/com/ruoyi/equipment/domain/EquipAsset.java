@@ -76,6 +76,16 @@ public class EquipAsset extends BaseEntity {
     private String assetDesc;
 
     /**
+     * 设备名称（英文，本系统维护）
+     */
+    private String nameEn;
+
+    /**
+     * 设备名称（越南语，本系统维护）
+     */
+    private String nameVi;
+
+    /**
      * 型号规格
      */
     @Excel(name = "型号规格")
@@ -201,6 +211,29 @@ public class EquipAsset extends BaseEntity {
      * 核对状态（0未核对 1已核对 2盘亏 3位置不符）
      */
     private String checkStatus;
+
+    /**
+     * 设备运行状态（0正常 1待修/维修中 2停用）
+     *
+     * 与盘点维度 check_status 相互独立：一台设备可以"已核对"同时"待修"。
+     */
+    private String devStatus;
+
+    /**
+     * 是否纳入点检（0否 1是）
+     */
+    private String inspectFlag;
+
+    /**
+     * 最近点检时间
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date lastInspectTime;
+
+    /**
+     * 最近点检结果（0正常 1异常）
+     */
+    private String lastInspectResult;
 
     /**
      * 最后核对时间

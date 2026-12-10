@@ -107,6 +107,17 @@
             <el-option v-for="item in CHECK_STATUS" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
+        <el-form-item label="运行状态" prop="devStatus">
+          <el-select v-model="queryParams.devStatus" placeholder="全部" clearable class="status-select">
+            <el-option v-for="item in DEV_STATUS" :key="item.value" :label="item.label" :value="item.value" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="点检范围" prop="inspectFlag">
+          <el-select v-model="queryParams.inspectFlag" placeholder="全部" clearable class="status-select">
+            <el-option label="纳入点检" value="1" />
+            <el-option label="不参与点检" value="0" />
+          </el-select>
+        </el-form-item>
         <el-form-item class="filter-actions">
           <el-button type="primary" icon="Search" @click="handleQuery">查询</el-button>
           <el-button icon="Refresh" @click="resetQuery">重置</el-button>
@@ -125,6 +136,7 @@
           <el-button v-hasPermi="['equipment:asset:import']" icon="Upload" @click="importOpen = true">
             导入 SAP 台账
           </el-button>
+          <el-button icon="Printer" @click="handleQrBatch">生成二维码标签</el-button>
           <el-button v-hasPermi="['equipment:asset:export']" icon="Download" @click="handleExport">导出</el-button>
           <el-tooltip content="刷新" placement="top">
             <el-button icon="RefreshRight" circle @click="getList" />
@@ -138,7 +150,9 @@
         row-key="assetId"
         class="eq-table"
         :header-cell-style="{ background: 'transparent' }"
+        @selection-change="handleSelectionChange"
       >
+        <el-table-column type="selection" width="46" />
         <el-table-column label="资产编号" min-width="170">
           <template #default="{ row }">
             <div class="cell-no">
@@ -187,6 +201,16 @@
             </span>
             <div v-if="row.lastCheckTime" class="cell-sub mt4">
               {{ row.lastCheckTime }}<span v-if="row.lastCheckBy"> · {{ row.lastCheckBy }}</span>
+            </div>
+          </template>
+        </el-table-column>
+
+        <el-table-column label="运行 / 点检" min-width="160">
+          <template #default="{ row }">
+            <span class="pill" :class="devPill(row.devStatus)">{{ devStatusLabel(row.devStatus) }}</span>
+            <div class="cell-sub mt4">
+              {{ row.inspectFlag === '1' ? '纳入点检' : '不参与点检' }}
+              <span v-if="row.lastInspectTime"> · {{ row.lastInspectTime }}</span>
             </div>
           </template>
         </el-table-column>
@@ -291,12 +315,19 @@ const CHECK_STATUS = [
   { value: '3', label: '位置不符' }
 ]
 
+const DEV_STATUS = [
+  { value: '0', label: '正常' },
+  { value: '1', label: '待修' },
+  { value: '2', label: '停用' }
+]
+
 const treeProps = { value: 'locationId', label: 'locationName', children: 'children' }
 
 const loading = ref(false)
 const assetList = ref([])
 const total = ref(0)
 const locationTree = ref([])
+const selectedRows = ref([])
 const stats = ref({ total: 0, located: 0, locatedRate: 0, checked: 0, missing: 0, mismatch: 0, sapLocated: 0 })
 
 const scanCode = ref('')
@@ -319,7 +350,9 @@ const data = reactive({
     assetDesc: undefined,
     plant: undefined,
     locationId: undefined,
-    checkStatus: undefined
+    checkStatus: undefined,
+    devStatus: undefined,
+    inspectFlag: undefined
   },
   editForm: {
     assetId: undefined,
@@ -343,6 +376,35 @@ function fmt(num) {
 function statusLabel(status) {
   const hit = CHECK_STATUS.find(item => item.value === (status || '0'))
   return hit ? hit.label : '未核对'
+}
+
+/** 运行状态文案 */
+function devStatusLabel(status) {
+  const hit = DEV_STATUS.find(item => item.value === (status || '0'))
+  return hit ? hit.label : '正常'
+}
+
+function devPill(status) {
+  return status === '1' ? 'pill-2' : status === '2' ? 'pill-0' : 'pill-1'
+}
+
+function handleSelectionChange(rows) {
+  selectedRows.value = rows
+}
+
+/** 批量生成设备二维码标签（ZIP，含二维码 + 编号 + 名称 + 位置） */
+function handleQrBatch() {
+  const rows = selectedRows.value
+  if (!rows.length) {
+    proxy.$modal.msgWarning('请先勾选要打印的设备，可按住 Shift 连续多选')
+    return
+  }
+  if (rows.length > 500) {
+    proxy.$modal.msgWarning('单次最多生成 500 张，请分批导出')
+    return
+  }
+  const assetNos = rows.map(r => r.assetNo).join(',')
+  proxy.download('equipment/asset/qrcode', { assetNos }, `设备二维码标签_${rows.length}张_${new Date().getTime()}.zip`)
 }
 
 /** 台账列表 */
